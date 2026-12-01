@@ -21,7 +21,7 @@ architecture arch of calculadora is
    signal p_x5 : std_logic;
    signal p_x6 : std_logic;  
    signal p_x7 : std_logic;
-   signal seg : std_logic_vector(6 downto 0);
+   signal seg : std_logic_vector(3 downto 0); 
 
    component alu is
       generic( 
@@ -49,47 +49,48 @@ architecture arch of calculadora is
          resultado     : out std_logic_vector(6 downto 0)  -- abcdefg
       );
    end component;
+begin
+    sel_fn <= x3 & x2 & x1 & x0; -- carga de la funcion a realizar en la ALU
 
+    DF_x4 : detector_flanco port map( --cargar en A
+    clk => clk, 
+    s => x4, 
+    pulso => p_x4
+    );
 
+    DF_x5 : detector_flanco port map( --cargar en B
+    clk => clk, 
+    s => x5, 
+    pulso => p_x5
+    );
+
+    DF_x6 : detector_flanco port map( --cargar resultado en A
+    clk => clk, 
+    s => x6, 
+    pulso => p_x6
+    );
+
+    DF_x7 : detector_flanco port map( -- mostrar A o B
+    clk => clk,
+    s => x7,
+    pulso => p_x7
+    );
+
+    ALU1 : alu port map(
+    a => a,
+    b => b,
+    y => y,
+    z => z_alu,
+    sel_fn => sel_fn
+    );
+
+    mostrar : dec_7seg port map(
+    y => seg(3 downto 0),
+    resultado => exa (6 downto 0)
+    );
 
    process(clk)
    begin
-       DF_x4 : detector_flanco port map( --cargar en A
-       clk => clk, 
-       s => x4, 
-       pulso => p_x4
-       );
-
-       DF_x5 : detector_flanco port map( --cargar en B
-       clk => clk, 
-       s => x5, 
-       pulso => p_x5
-       );
-
-       DF_x6 : detector_flanco port map( --cargar resultado en A
-       clk => clk, 
-       s => x6, 
-       pulso => p_x6
-       );
-
-       DF_x7 : detector_flanco port map(
-       clk => clk,
-       s => x7,
-       pulso => p_x7
-       );
-       ALU1 : alu port map(
-        a => a,
-        b => b,
-        y => y,
-        z => z_alu,
-        sel_fn => sel_fn
-       );
-
-       mostrar : dec_7seg port map(
-        y => seg(3 downto 0),
-        resultado => resultado (6 downto 0)
-       );
-
       if rising_edge(clk) then
         -- cargar A
         if p_x4 = '1' then
@@ -107,7 +108,7 @@ architecture arch of calculadora is
         if p_x6 = '1' then
             a <= y;
         end if;
-
+        -- mostrar A o B
         if p_x7 = '1' then
             seg <= b(3 downto 0);
         else 
@@ -115,6 +116,6 @@ architecture arch of calculadora is
         end if;
       end if;
    end process;
-
+   z <= z_alu;
 
 end architecture;
