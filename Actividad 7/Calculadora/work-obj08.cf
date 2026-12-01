@@ -1,0 +1,4 @@
+v 4
+file . "alu.vhd" "709280a502b7ffa5dc4fddc00a0ec2aefff39486" "20261124012250.631":
+  entity alu at 1( 0) + 0 on 11;
+  architecture arc of alu at 18( 447) + 0 on 12;
