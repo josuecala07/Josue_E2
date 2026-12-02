@@ -1,6 +1,5 @@
 library ieee;
 use ieee.numeric_std.all;       -- signal y por el shift
-use ieee.math_real.all; 
 use ieee.std_logic_1164.all;    
 
 entity calculadora is
@@ -8,9 +7,9 @@ entity calculadora is
     clk : in std_logic;
     x0,x1,x2,x3,x4,x5,x6,x7 : in std_logic;
     exa : out std_logic_vector(6 downto 0);
-    z : out std_logic;
+    z : out std_logic
   );
-end entity
+end entity;
 
 architecture arch of calculadora is
    signal a,b : std_logic_vector(31 downto 0);
@@ -50,7 +49,6 @@ architecture arch of calculadora is
       );
    end component;
 begin
-    sel_fn <= x3 & x2 & x1 & x0; -- carga de la funcion a realizar en la ALU
 
     DF_x4 : detector_flanco port map( --cargar en A
     clk => clk, 
@@ -92,16 +90,16 @@ begin
    process(clk)
    begin
       if rising_edge(clk) then
-        -- cargar A
-        if p_x4 = '1' then
+        
+        if p_x4 = '1' then  -- cargar A
             a(3 downto 0) <= x3 & x2 & x1 & x0;
             a(31 downto 4) <= (others => '0');
-        end if;
 
-        -- cargar B
-        if p_x5 = '1' then
+        elsif p_x5 = '1' then  -- cargar B
             b(3 downto 0) <= x3 & x2 & x1 & x0;
-            b(31 downto 4) <= (others => '0');
+            b(31 downto 4) <= (others => '0'); 
+        else
+            sel_fn <= x3 & x2 & x1 & x0;  -- seleccionar operación
         end if;
 
         -- cargar resultado en A
@@ -109,13 +107,14 @@ begin
             a <= y;
         end if;
         -- mostrar A o B
-        if p_x7 = '1' then
-            seg <= b(3 downto 0);
-        else 
-            seg <= a(3 downto 0);
-        end if;
+
       end if;
    end process;
+    if x7 = '1' then
+        seg <= b(3 downto 0);
+    else 
+        seg <= a(3 downto 0);
+    end if;
    z <= z_alu;
 
 end architecture;
